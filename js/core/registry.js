@@ -20,5 +20,16 @@ window.KawakibRegistry = (function () {
     return Array.from(algorithms.values());
   }
 
-  return { register, get, getAll };
+  // Helper opsional untuk menjalankan semua algoritma terdaftar sekaligus
+  function compareAll(params) {
+    const summary = {};
+    for (const [id, algo] of algorithms.entries()) {
+      if (typeof algo.computeForLocation === 'function') {
+        summary[id] = algo;
+      }
+    }
+    return summary;
+  }
+
+  return { register, get, getAll, compareAll };
 })();
