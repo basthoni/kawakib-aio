@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kawakib — Hisab Rukyat & Blanko Kalender Kemenag RI</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --surface: #131f33;
+      --surface-2: #1a2942;
+      --border: #263856;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --green-dark: #14532d;
+      --green-badge: #15803d;
+      --amber-badge: #b45309;
+      --red-badge: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 14px 14px 42px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.2px;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: #ccfbf1;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #0d9488; }
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .settings-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .settings-panel.open { display: block; }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      background: var(--surface-2);
+      padding: 9px 11px;
+      border-radius: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-light);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+    .info-box {
+      background: rgba(15, 118, 110, 0.18);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      position: sticky;
+      top: 0;
+      font-weight: 700;
+    }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .bg-green { background: var(--green-badge); }
+    .bg-amber { background: var(--amber-badge); }
+    .bg-red { background: var(--red-badge); }
+    .map-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f2942;
+      margin-bottom: 12px;
+    }
+    #visMapPlot {
+      width: 100%;
+      height: 430px;
+    }
+    .map-banner {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .map-banner .title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .map-banner .sub {
+      font-size: 0.81rem;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+    .legend-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+    }
+    .legend-card h4 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+    }
+    .legend-swatch {
+      width: 24px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🌙 Kemenag RI — Kawakib Hisab & Blanko</h1>
+        <p>Tugas Pembahas No. 20 (Dr. M. Basthoni) • Sistem Modular Multi-Algoritma & Peta Visibilitas Hilal (2025–2040 M)</p>
+      </div>
+      <button class="btn btn-outline" id="toggleSettingsBtn" type="button">⚙️ Parameter Hisab</button>
+    </header>
+
+    <section class="settings-panel" id="settingsPanel">
+      <strong>⚙️ Pengaturan Umum Ephemeris & Koreksi Ufuk</strong>
+      <div class="settings-grid">
+        <label class="check-item"><input type="checkbox" id="optForce0" checked /> Ketinggian 0 mdpl (Standar Kemenag)</label>
+        <label class="check-item"><input type="checkbox" id="optRefraction" checked /> Koreksi Refraksi Atmosfer</label>
+        <label class="check-item"><input type="checkbox" id="optDip" checked /> Koreksi Kerendahan Ufuk (Dip)</label>
+        <label class="check-item"><input type="checkbox" id="optSdSunset" checked /> Ghurub Piringan Atas (SD)</label>
+        <div>
+          <label class="field-label" for="optLimb">Acuan Tepi Bulan (Moon Limb):</label>
+          <select id="optLimb">
+            <option value="center" selected>Pusat Bulan (Center)</option>
+            <option value="upper">Tepi Atas (Upper Limb)</option>
+            <option value="lower">Tepi Bawah (Lower Limb)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="optPressure">Tekanan Udara (mbar):</label>
+          <input type="number" id="optPressure" value="1010" min="800" max="1100" step="1" />
+        </div>
+        <div>
+          <label class="field-label" for="optTemp">Suhu Udara (°C):</label>
+          <input type="number" id="optTemp" value="28" min="-10" max="50" step="1" />
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tabCal">📅 Kalender & Blanko Kemenag</button>
+      <button class="tab-btn" data-tab="tabMarkaz">📍 Rincian 24 Markaz</button>
+      <button class="tab-btn" data-tab="tabVisMap">🗺️ Peta Visibilitas Hilal</button>
+      <button class="tab-btn" data-tab="tabEclipse">🌘 Katalog Gerhana</button>
+    </nav>
+
+    <!-- TAB 1: KALENDER & BLANKO EXCEL KEMENAG -->
+    <section class="tab-pane active" id="tabCal">
+      <div class="controls-row">
+        <div>
+          <label class="field-label" for="selAlgorithm">Algoritma / Kitab Hisab:</label>
+          <select id="selAlgorithm"></select>
+        </div>
+        <div>
+          <label class="field-label" for="selYear">Tahun Masehi (2025–2040):</label>
+          <select id="selYear"></select>
+        </div>
+        <div>
+          <button class="btn" id="btnExportCal" type="button">⬇️ Generate Blanko Excel Kemenag (.xlsx)</button>
+        </div>
+      </div>
+      <div class="info-box" id="calSummaryInfo">Memuat data hisab...</div>
+      <div class="table-wrap">
+        <table id="tblCalendar">
+          <thead>
+            <tr>
+              <th>Bulan Hijriah</th>
+              <th>Hari Ijtimak</th>
+              <th>Tanggal Ijtimak</th>
+              <th>Jam Ijtimak</th>
+              <th>Tanggal Rukyat (29)</th>
+              <th>h Min (Timur)</th>
+              <th>h Max (Barat)</th>
+              <th>Markaz Tertinggi</th>
+              <th>Elongasi Max</th>
+              <th>Umur Max (Jam)</th>
+              <th>Status IR MABIMS</th>
+              <th>Hari Awal Bulan</th>
+              <th>1 Bulan (MABIMS)</th>
+              <th>1 Bulan (Wujudul Hilal)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: RINCIAN 24 MARKAZ -->
+    <section class="tab-pane" id="tabMarkaz">
+      <div class="controls-row">
+        <div>
+          <label class="field-label" for="selMonthMarkaz">Pilih Bulan Hijriah:</label>
+          <select id="selMonthMarkaz"></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tblMarkaz">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Markaz Pesisir</th>
+              <th>Zona</th>
+              <th>Ghurub Lokal</th>
+              <th>Tinggi Hilal (h)</th>
+              <th>Elongasi Geo</th>
+              <th>Elongasi Topo</th>
+              <th>Az Bulan</th>
+              <th>Az Matahari</th>
+              <th>Umur (Jam)</th>
+              <th>Lag (Mnt)</th>
+              <th>Yallop q</th>
+              <th>Zona Yallop</th>
+              <th>Odeh V</th>
+              <th>Zona Odeh</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: PETA VISIBILITAS HILAL -->
+    <section class="tab-pane" id="tabVisMap">
+      <div class="controls-row">
+        <div>
+          <label class="field-label" for="selMonthMap">1. Pilih Awal Bulan Hijriah:</label>
+          <select id="selMonthMap"></select>
+        </div>
+        <div>
+          <label class="field-label" for="selCriterionMap">2. Kriteria Visibilitas Hilal:</label>
+          <select id="selCriterionMap">
+            <option value="MABIMS" selected>MABIMS (3° & 6.4°)</option>
+            <option value="WUJUD">Wujudul Hilal (h > 0°)</option>
+            <option value="YALLOP">Yallop (1997/98 — Parameter q)</option>
+            <option value="ODEH">Odeh (2004 — Parameter V)</option>
+            <option value="TURKI">Turki 2016 (h ≥ 5° & El.Topo ≥ 8°)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="selRegionMap">3. Cakupan Peta:</label>
+          <select id="selRegionMap">
+            <option value="GLOBAL" selected>Global (Seluruh Dunia)</option>
+            <option value="ID">Indonesia & Asia Tenggara</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <div id="visMapPlot"></div>
+        <div class="map-banner" id="mapBanner"></div>
+      </div>
+
+      <div class="legend-card" id="mapLegendCard"></div>
+
+      <div class="controls-row">
+        <div class="info-box" id="mapNationalSummary" style="margin-bottom:0;"></div>
+        <div>
+          <button class="btn" id="btnExportMap" type="button">⬇️ Download Data Peta & 24 Markaz (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tblMapMarkaz">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Markaz Pesisir</th>
+              <th>Zona</th>
+              <th>Ghurub Lokal</th>
+              <th>Tinggi Hilal (h)</th>
+              <th>Elongasi Geo</th>
+              <th>Elongasi Topo</th>
+              <th>Umur (Jam)</th>
+              <th>Yallop q</th>
+              <th>Odeh V</th>
+              <th>Evaluasi Kriteria</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: KATALOG GERHANA -->
+    <section class="tab-pane" id="tabEclipse">
+      <div class="info-box" id="eclipseSummaryInfo">Katalog Gerhana Matahari & Bulan (Algoritma Besselian Meeus Ch. 54)</div>
+      <div class="table-wrap">
+        <table id="tblEclipse">
+          <thead>
+            <tr>
+              <th>Tahun</th>
+              <th>Kategori</th>
+              <th>Jenis Gerhana</th>
+              <th>Hari</th>
+              <th>Tanggal</th>
+              <th>Puncak (WIB)</th>
+              <th>Gamma</th>
+              <th>Magnitudo</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- URUTAN PEMUATAN MODUL JS -->
+  <script src="js/core/astro-utils.js"></script>
+  <script src="js/core/registry.js"></script>
+  <script src="js/algorithms/mooncalc-v6.js"></script>
+  <!-- Ke depan cukup tambah script kitab lain di bawah baris ini -->
+  <script src="js/export/kemenag-blanko.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
