@@ -124,7 +124,7 @@ window.AstroUtils = (function () {
   }
 
   function generateEclipsesForYear(year) {
-    function besselElements(k) {
+    function besselElements(k, isSolar) {
       const T = k / 1236.85;
       const jde =
         2451550.09766 + 29.530588861 * k + 0.00015437 * T * T -
@@ -137,8 +137,11 @@ window.AstroUtils = (function () {
       const F1 = F - 0.02665 * sinD(omega);
       const A1 = normDeg(299.77 + 0.107408 * k - 0.009173 * T * T);
 
+      const cMp = isSolar ? -0.4075 : -0.4065;
+      const cM = isSolar ? 0.1721 : 0.1727;
+
       const jdeMax =
-        jde - 0.4075 * sinD(Mp) + 0.1721 * E * sinD(M) + 0.0161 * sinD(2 * Mp) -
+        jde + cMp * sinD(Mp) + cM * E * sinD(M) + 0.0161 * sinD(2 * Mp) -
         0.0097 * sinD(2 * F1) + 0.0073 * E * sinD(Mp - M) - 0.0050 * E * sinD(Mp + M) -
         0.0023 * sinD(Mp - 2 * F1) + 0.0021 * E * sinD(2 * M) + 0.0012 * sinD(Mp + 2 * F1) +
         0.0006 * E * sinD(2 * Mp + M) - 0.0004 * sinD(3 * Mp) - 0.0003 * E * sinD(M + 2 * F1) +
@@ -165,18 +168,27 @@ window.AstroUtils = (function () {
     const results = [];
 
     for (let kInt = kStart; kInt <= kEnd; kInt++) {
-      const elS = besselElements(kInt);
+      // Gerhana Matahari (k bilangan bulat)
+      const elS = besselElements(kInt, true);
       const absG = Math.abs(elS.gamma);
       if (absG <= 1.5433 + elS.u) {
-        const dtSec = deltaTSeconds(year + 0.5);
+        const epochYearS = 2000.0 + (elS.jdeMax - 2451545.0) / 365.25;
+        const dtSec = deltaTSeconds(epochYearS);
         const jdUt = elS.jdeMax - dtSec / 86400.0;
         const dtWib = new Date(jdToDateUtc(jdUt).getTime() + 7 * 3600 * 1000);
         if (dtWib.getUTCFullYear() === year) {
           let jenis = "Gerhana Matahari Sebagian (GMS)";
           if (absG < 0.9972) {
-            if (elS.u < 0) jenis = "Gerhana Matahari Total (GMT)";
-            else if (elS.u > 0.0047) jenis = "Gerhana Matahari Cincin (GMC)";
-            else jenis = "Gerhana Matahari Hibrida (GMH)";
+            if (elS.u < 0) {
+              jenis = "Gerhana Matahari Total (GMT)";
+            } else if (elS.u > 0.0047) {
+              jenis = "Gerhana Matahari Cincin (GMC)";
+            } else {
+              const uCrit = 0.00464 * Math.sqrt(Math.max(0.0, 1.0 - elS.gamma * elS.gamma));
+              jenis = elS.u < uCrit
+                ? "Gerhana Matahari Hibrida (GMH)"
+                : "Gerhana Matahari Cincin (GMC)";
+            }
           }
           const mag = Math.max(0.0, (1.5433 + elS.u - absG) / (0.5461 + 2 * elS.u));
           results.push({
@@ -192,12 +204,14 @@ window.AstroUtils = (function () {
         }
       }
 
-      const elM = besselElements(kInt + 0.5);
+      // Gerhana Bulan (k kelipatan setengah)
+      const elM = besselElements(kInt + 0.5, false);
       const absGm = Math.abs(elM.gamma);
       const magPenumbra = (1.5573 + elM.u - absGm) / 0.5450;
       const magUmbra = (1.0128 - elM.u - absGm) / 0.5450;
       if (magPenumbra > 0) {
-        const dtSec = deltaTSeconds(year + 0.5);
+        const epochYearM = 2000.0 + (elM.jdeMax - 2451545.0) / 365.25;
+        const dtSec = deltaTSeconds(epochYearM);
         const jdUt = elM.jdeMax - dtSec / 86400.0;
         const dtWib = new Date(jdToDateUtc(jdUt).getTime() + 7 * 3600 * 1000);
         if (dtWib.getUTCFullYear() === year) {
