@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kawakib-AIO — Sistem Hisab Falak &amp; Blanko Kemenag</title>
+  <title>Kawakib-AIO — Sistem Hisab Falak &amp; Blanko Kemenag RI</title>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -16,8 +16,6 @@
       --border: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
-      --accent: #d97706;
-      --danger: #dc2626;
       --success: #15803d;
     }
 
@@ -42,7 +40,7 @@
     }
 
     .header-inner {
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -59,19 +57,19 @@
 
     .brand p {
       font-size: 0.82rem;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .badge-version {
       background: rgba(255, 255, 255, 0.16);
-      padding: 0.3rem 0.7rem;
+      padding: 0.3rem 0.75rem;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
     }
 
     main {
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 1.25rem auto;
       padding: 0 1rem 2.5rem;
     }
@@ -80,14 +78,15 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 1.1rem;
-      margin-bottom: 1.25rem;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.15rem;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
-    .control-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
       gap: 0.85rem;
     }
 
@@ -95,6 +94,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.3rem;
+      min-width: 170px;
     }
 
     .field label {
@@ -104,11 +104,11 @@
     }
 
     .field select,
-    .field input {
+    .field input[type="number"] {
       padding: 0.5rem 0.65rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       background: #fff;
       color: var(--text);
     }
@@ -119,21 +119,11 @@
       border-color: var(--primary);
     }
 
-    .action-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      margin-top: 1rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid #e2e8f0;
-      align-items: center;
-    }
-
     .btn {
-      padding: 0.55rem 1rem;
+      padding: 0.52rem 0.95rem;
       border: none;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -169,6 +159,37 @@
       background: #cbd5e1;
     }
 
+    #settingsPanel {
+      display: none;
+      margin-top: 0.95rem;
+      padding-top: 0.95rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    #settingsPanel.open {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text);
+      background: #f8fafc;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -195,6 +216,7 @@
     }
 
     .tab-pane {
+      display: none;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -202,55 +224,43 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
-    .summary-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.8rem;
-      margin-bottom: 1.1rem;
+    .tab-pane.active {
+      display: block;
     }
 
-    .card {
-      border: 1px solid #e2e8f0;
+    .info-banner {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      padding: 0.7rem 0.95rem;
       border-radius: 8px;
-      padding: 0.8rem 0.95rem;
-      background: #f8fafc;
+      font-size: 0.86rem;
+      margin-bottom: 0.85rem;
     }
 
-    .card .label {
-      font-size: 0.75rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .card .value {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-top: 0.2rem;
-    }
-
-    .card .sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 0.15rem;
+    .sub-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.8rem;
+      margin-bottom: 0.9rem;
     }
 
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      margin-top: 0.75rem;
+      margin-top: 0.65rem;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
     th, td {
       border: 1px solid #e2e8f0;
-      padding: 0.5rem 0.6rem;
+      padding: 0.48rem 0.58rem;
       text-align: left;
       white-space: nowrap;
     }
@@ -265,33 +275,94 @@
       background: #fafaf9;
     }
 
-    .pill {
+    .badge {
       display: inline-block;
-      padding: 0.15rem 0.5rem;
+      padding: 0.16rem 0.52rem;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
 
-    .pill-yes {
+    .bg-green {
       background: #dcfce7;
       color: #166534;
     }
 
-    .pill-no {
+    .bg-red {
       background: #fee2e2;
       color: #991b1b;
     }
 
-    #visMapPlot {
-      width: 100%;
-      height: 500px;
+    #mapBanner {
+      background: #0f2942;
+      color: #f8fafc;
+      padding: 0.75rem 1rem;
+      border-radius: 8px 8px 0 0;
     }
 
-    .status-bar {
+    #mapBanner .title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    #mapBanner .sub {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 0.15rem;
+    }
+
+    #visMapPlot {
+      width: 100%;
+      height: 480px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .map-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.8rem;
+      margin-bottom: 0.9rem;
+    }
+
+    #mapLegendCard {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      background: #f8fafc;
       font-size: 0.82rem;
-      color: var(--muted);
-      margin-left: auto;
+    }
+
+    #mapLegendCard h4 {
+      margin-bottom: 0.45rem;
+      font-size: 0.85rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    #mapNationalSummary {
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      background: #f0fdfa;
+      color: #115e59;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
     }
   </style>
 </head>
@@ -300,181 +371,217 @@
     <div class="header-inner">
       <div class="brand">
         <h1>KAWAKIB-AIO</h1>
-        <p>Sistem Terpadu Hisab Awal Bulan Kamariah, Visibilitas Hilal, Gerhana &amp; Blanko Kemenag RI</p>
+        <p>Sistem Terpadu Hisab Awal Bulan Kamariah, 24 Titik Pesisir, Peta Visibilitas &amp; Blanko Kemenag RI</p>
       </div>
-      <span class="badge-version">Modular Falak Engine v1.0</span>
+      <span class="badge-version">Multi-Algoritma Falak Engine</span>
     </div>
   </header>
 
   <main>
-    <!-- PANEL PARAMETER INPUT -->
+    <!-- PANEL KONTROL UTAMA -->
     <section class="control-panel">
-      <div class="control-grid">
-        <div class="field">
-          <label for="algoSelect">Metode / Kitab Hisab</label>
-          <select id="algoSelect"></select>
+      <div class="top-controls">
+        <div class="field" style="flex: 1 1 280px;">
+          <label for="selAlgorithm">Algoritma / Kitab Hisab</label>
+          <select id="selAlgorithm"></select>
         </div>
 
-        <div class="field">
-          <label for="hijriMonth">Bulan Hijriah</label>
-          <select id="hijriMonth">
-            <option value="1">1. Muharram</option>
-            <option value="2">2. Safar</option>
-            <option value="3">3. Rabiul Awal</option>
-            <option value="4">4. Rabiul Akhir</option>
-            <option value="5">5. Jumadil Awal</option>
-            <option value="6">6. Jumadil Akhir</option>
-            <option value="7">7. Rajab</option>
-            <option value="8">8. Syakban</option>
-            <option value="9" selected>9. Ramadan</option>
-            <option value="10">10. Syawal</option>
-            <option value="11">11. Zulkaidah</option>
-            <option value="12">12. Zulhijah</option>
-          </select>
+        <div class="field" style="min-width: 130px;">
+          <label for="selYear">Tahun Masehi</label>
+          <select id="selYear"></select>
         </div>
 
-        <div class="field">
-          <label for="hijriYear">Tahun Hijriah (H)</label>
-          <input type="number" id="hijriYear" value="1448" min="1300" max="1700" />
-        </div>
-
-        <div class="field">
-          <label for="criterionSelect">Kriteria Visibilitas</label>
-          <select id="criterionSelect">
-            <option value="MABIMS" selected>MABIMS Baru (3° &amp; Elongasi 6.4°)</option>
-            <option value="IMKAN_LAMA">Imkanur Rukyat Lama (2° / 3° / 8j)</option>
-            <option value="WUJUDUL_HILAL">Wujudul Hilal (Hakiki &gt; 0°)</option>
-            <option value="ODEH">Kriteria Odeh (ARCV / W)</option>
-            <option value="YALLOP">Kriteria Yallop (q-value)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="locationSelect">Markaz Utama</label>
-          <select id="locationSelect">
-            <option value="custom">Custom / Koordinat Manual</option>
-            <option value="pelabuhan_ratu" selected>Pelabuhan Ratu (-6.98°, 106.55°)</option>
-            <option value="semarang">Semarang / UIN Walisongo (-6.99°, 110.35°)</option>
-            <option value="jakarta">Jakarta / Kemenag RI (-6.17°, 106.83°)</option>
-            <option value="sabang">Sabang - Titik Barat (5.89°, 95.32°)</option>
-            <option value="merauke">Merauke - Titik Timur (-8.49°, 140.40°)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="latInput">Lintang (°)</label>
-          <input type="number" id="latInput" step="0.0001" value="-6.9833" />
-        </div>
-
-        <div class="field">
-          <label for="lonInput">Bujur (°)</label>
-          <input type="number" id="lonInput" step="0.0001" value="106.5500" />
-        </div>
-
-        <div class="field">
-          <label for="elevInput">Elevasi (mdpl) &amp; Zona (WIB=7)</label>
-          <div style="display:flex; gap:0.4rem;">
-            <input type="number" id="elevInput" value="50" style="width:50%;" title="Elevasi (meter)" />
-            <input type="number" id="tzInput" value="7" step="0.5" style="width:50%;" title="Zona Waktu (UTC+)" />
-          </div>
-        </div>
+        <button type="button" id="toggleSettingsBtn" class="btn btn-secondary">Parameter Koreksi Ufuk</button>
+        <button type="button" id="btnExportCal" class="btn btn-export">Unduh Blanko Excel (.xlsx)</button>
       </div>
 
-      <div class="action-bar">
-        <button type="button" id="btnCalculate" class="btn btn-primary">Hitung Hisab &amp; Pindai</button>
-        <button type="button" id="btnExportBlanko" class="btn btn-export">Ekspor Blanko Excel Kemenag (.xlsx)</button>
-        <button type="button" id="btnCompareAll" class="btn btn-secondary">Komparasi Semua Kitab</button>
-        <span id="statusText" class="status-bar">Siap menghitung.</span>
+      <!-- PANEL PENGATURAN PARAMETER KOREKSI -->
+      <div id="settingsPanel">
+        <div class="settings-grid">
+          <label class="check-item">
+            <input type="checkbox" id="optForce0" />
+            <span>Kunci Elevasi 0 mdpl</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="optRefraction" checked />
+            <span>Koreksi Refraksi Atmosfer</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="optDip" checked />
+            <span>Koreksi Kerendahan Ufuk (Dip)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="optSdSunset" checked />
+            <span>Semi-Diameter Matahari Ghurub</span>
+          </label>
+
+          <div class="field">
+            <label for="optLimb">Piringan Bulan (Limb)</label>
+            <select id="optLimb">
+              <option value="upper" selected>Piringan Atas (Upper Limb)</option>
+              <option value="center">Pusat Bulan (Center)</option>
+              <option value="lower">Piringan Bawah (Lower Limb)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="optPressure">Tekanan Udara (mbar)</label>
+            <input type="number" id="optPressure" value="1010" step="1" />
+          </div>
+
+          <div class="field">
+            <label for="optTemp">Suhu Udara (°C)</label>
+            <input type="number" id="optTemp" value="28" step="0.5" />
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- NAVIGASI TAB -->
-    <nav class="tabs" id="mainTabs">
-      <button type="button" class="tab-btn active" data-tab="tabCalendar">Hisab Awal Bulan &amp; 24 Titik</button>
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tabCalendar">Kalender Hijriah &amp; Ijtimak</button>
+      <button type="button" class="tab-btn" data-tab="tabMarkaz">Rincian 24 Markaz Pesisir</button>
       <button type="button" class="tab-btn" data-tab="tabVisMap">Peta Visibilitas Hilal</button>
       <button type="button" class="tab-btn" data-tab="tabEclipse">Katalog Gerhana</button>
-      <button type="button" class="tab-btn" data-tab="tabCompare">Komparasi Lintas Kitab</button>
     </nav>
 
-    <!-- TAB 1: KALENDER & DATA 24 TITIK -->
-    <section id="tabCalendar" class="tab-pane">
-      <div class="summary-cards" id="summaryCards"></div>
+    <!-- TAB 1: KALENDER HIJRIAH -->
+    <section id="tabCalendar" class="tab-pane active">
+      <div id="calSummaryInfo" class="info-banner">Memuat data hisab...</div>
       <div class="table-wrap">
-        <table id="resultTable">
+        <table id="tblCalendar">
           <thead>
             <tr>
-              <th>No</th>
-              <th>Markaz / Lokasi</th>
-              <th>Ghurub Matahari</th>
-              <th>Ghurub Bulan</th>
-              <th>Tinggi Hakiki (h)</th>
-              <th>Tinggi Mar'i (h')</th>
-              <th>Elongasi</th>
-              <th>Azimut Matahari</th>
-              <th>Azimut Bulan</th>
-              <th>Lama Hilal</th>
-              <th>Status Kriteria</th>
+              <th>Bulan Kemenag</th>
+              <th>Hari Ijtimak</th>
+              <th>Tanggal Ijtimak</th>
+              <th>Jam Ijtimak</th>
+              <th>Tanggal Rukyat (29)</th>
+              <th>h Min (DMS)</th>
+              <th>h Max (DMS)</th>
+              <th>Markaz Tertinggi</th>
+              <th>Elongasi Geo Max</th>
+              <th>Umur Hilal Max</th>
+              <th>Status MABIMS</th>
+              <th>Hari 1 Bulan</th>
+              <th>Awal Bulan (IR MABIMS)</th>
+              <th>Awal Wujudul Hilal</th>
             </tr>
           </thead>
-          <tbody id="resultBody"></tbody>
+          <tbody></tbody>
         </table>
       </div>
     </section>
 
-    <!-- TAB 2: PETA VISIBILITAS HILAL -->
-    <section id="tabVisMap" class="tab-pane" style="display:none;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
-        <div>
-          <strong>Peta Zona Imkanur Rukyat Global / Nusantara</strong>
-          <div style="font-size:0.8rem; color:var(--muted);">Kontur visibilitas hilal berdasarkan metode dan kriteria terpilih.</div>
+    <!-- TAB 2: RINCIAN 24 MARKAZ -->
+    <section id="tabMarkaz" class="tab-pane">
+      <div class="sub-toolbar">
+        <div class="field" style="min-width: 240px;">
+          <label for="selMonthMarkaz">Pilih Bulan Kamariah</label>
+          <select id="selMonthMarkaz"></select>
         </div>
-        <button type="button" id="btnRenderMap" class="btn btn-primary">Render / Refresh Peta</button>
-      </div>
-      <div id="visMapPlot"></div>
-    </section>
-
-    <!-- TAB 3: KATALOG GERHANA -->
-    <section id="tabEclipse" class="tab-pane" style="display:none;">
-      <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; margin-bottom:0.85rem;">
-        <label for="eclipseYearInput" style="font-size:0.85rem; font-weight:600;">Tahun Masehi:</label>
-        <input type="number" id="eclipseYearInput" value="2026" min="1900" max="2200" style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:6px; width:100px;" />
-        <button type="button" id="btnScanEclipse" class="btn btn-primary">Pindai Gerhana Matahari &amp; Bulan</button>
       </div>
       <div class="table-wrap">
-        <table id="eclipseTable">
+        <table id="tblMarkaz">
           <thead>
             <tr>
-              <th>Tanggal (UTC)</th>
-              <th>Jenis Gerhana</th>
-              <th>Puncak Gerhana</th>
-              <th>Magnitudo / Gamma</th>
-              <th>Visibilitas Lokal (Markaz)</th>
+              <th>Kode</th>
+              <th>Markaz Pesisir</th>
+              <th>Zona</th>
+              <th>Ghurub Lokal</th>
+              <th>Tinggi Mar'i (h')</th>
+              <th>Elongasi Geo</th>
+              <th>Elongasi Topo</th>
+              <th>Azimut Bulan</th>
+              <th>Azimut Matahari</th>
+              <th>Umur Hilal (Jam)</th>
+              <th>Lag (Menit)</th>
+              <th>Yallop q</th>
+              <th>Zona Yallop</th>
+              <th>Odeh V</th>
+              <th>Zona Odeh</th>
             </tr>
           </thead>
-          <tbody id="eclipseBody"></tbody>
+          <tbody></tbody>
         </table>
       </div>
     </section>
 
-    <!-- TAB 4: KOMPARASI LINTAS KITAB -->
-    <section id="tabCompare" class="tab-pane" style="display:none;">
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.75rem;">
-        Perbandingan hasil hisab pada markaz utama menggunakan seluruh modul algoritma yang terdaftar di registry.
-      </p>
+    <!-- TAB 3: PETA VISIBILITAS HILAL -->
+    <section id="tabVisMap" class="tab-pane">
+      <div class="sub-toolbar">
+        <div class="field" style="min-width: 250px;">
+          <label for="selMonthMap">Bulan &amp; Tanggal Rukyat</label>
+          <select id="selMonthMap"></select>
+        </div>
+        <div class="field" style="min-width: 220px;">
+          <label for="selCriterionMap">Kriteria Visibilitas</label>
+          <select id="selCriterionMap">
+            <option value="MABIMS" selected>MABIMS Baru (3° &amp; 6,4°)</option>
+            <option value="WUJUD">Wujudul Hilal (h &gt; 0°)</option>
+            <option value="YALLOP">Kriteria Yallop (q-value)</option>
+            <option value="ODEH">Kriteria Odeh (V-value)</option>
+            <option value="TURKI">Turki 2016 (5° &amp; El.Topo 8°)</option>
+          </select>
+        </div>
+        <div class="field" style="min-width: 180px;">
+          <label for="selRegionMap">Cakupan Peta</label>
+          <select id="selRegionMap">
+            <option value="ID" selected>Wilayah Indonesia</option>
+            <option value="GLOBAL">Peta Dunia (Global)</option>
+          </select>
+        </div>
+        <button type="button" id="btnExportMap" class="btn btn-export">Ekspor Data Peta (.xlsx)</button>
+      </div>
+
+      <div id="mapBanner"></div>
+      <div id="visMapPlot"></div>
+
+      <div class="map-footer-grid">
+        <div id="mapLegendCard"></div>
+        <div id="mapNationalSummary"></div>
+      </div>
+
       <div class="table-wrap">
-        <table id="compareTable">
+        <table id="tblMapMarkaz">
           <thead>
             <tr>
-              <th>Metode / Kitab</th>
-              <th>Waktu Ijtima'</th>
-              <th>Ghurub Matahari</th>
-              <th>Tinggi Hakiki</th>
-              <th>Tinggi Mar'i</th>
-              <th>Elongasi</th>
-              <th>Kesimpulan</th>
+              <th>Kode</th>
+              <th>Markaz Pesisir</th>
+              <th>Zona</th>
+              <th>Ghurub Lokal</th>
+              <th>Tinggi Mar'i (h')</th>
+              <th>Elongasi Geo</th>
+              <th>Elongasi Topo</th>
+              <th>Umur Hilal (Jam)</th>
+              <th>Yallop q</th>
+              <th>Odeh V</th>
+              <th>Evaluasi Kriteria</th>
             </tr>
           </thead>
-          <tbody id="compareBody"></tbody>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: KATALOG GERHANA -->
+    <section id="tabEclipse" class="tab-pane">
+      <div id="eclipseSummaryInfo" class="info-banner">Memuat data gerhana...</div>
+      <div class="table-wrap">
+        <table id="tblEclipse">
+          <thead>
+            <tr>
+              <th>Tahun</th>
+              <th>Kategori</th>
+              <th>Jenis Gerhana</th>
+              <th>Hari</th>
+              <th>Tanggal</th>
+              <th>Puncak (WIB)</th>
+              <th>Gamma</th>
+              <th>Magnitudo</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
         </table>
       </div>
     </section>
